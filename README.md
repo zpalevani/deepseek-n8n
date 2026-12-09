@@ -116,4 +116,4 @@ For a public deployment, route the form through a rate-limited website backend a
 
 The workflow was imported into n8n 2.50.8 and tested with simulated Google Sheets and DeepSeek responses. Step 4 tests the live connections in your own workspace.
 
-Inspired by the [website-support chatbot demo by hadid.dev](https://www.instagram.com/reel/DeT2QdnMP5E/).
+
