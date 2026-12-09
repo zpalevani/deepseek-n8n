@@ -1,0 +1,119 @@
+# Website FAQ Support with n8n and DeepSeek
+
+Give website visitors instant answers to common questions in English and Persian. For example, a shopper can ask when an order will arrive in their own words and get the store’s approved shipping estimate.
+
+## Business solution and value
+
+Support teams spend time answering recurring questions about delivery, tracking, and returns. This workflow lets customers get those answers on the website while the support team maintains the FAQ in Google Sheets. DeepSeek identifies the closest relevant FAQ and n8n returns the approved answer from the sheet. If there is no clear match, the workflow suggests rephrasing or contacting support.
+
+| Business value | How to measure it |
+| --- | --- |
+| Faster answers for visitors | Compare median time to answer for common website questions. |
+| Fewer repetitive requests for the team | Compare FAQ-related tickets per 1,000 visits before and after the pilot. |
+| Consistent answers across languages | Review a sample of matched replies against the approved English and Persian FAQ entries. |
+| Easier policy updates | Measure how long it takes to update a website answer. Sheet edits are picked up the next time the workflow reads it. |
+
+Start with the questions your team answers most often. Review missed and incorrect matches during the pilot to see which questions or answers need editing.
+
+## How it works
+
+1. The website sends a question to an n8n **Webhook**.
+2. n8n validates the question and reads the **FAQ** tab in Google Sheets.
+3. DeepSeek receives the question and FAQ topics and selects a matching row. n8n retrieves the approved answer for the requested language.
+4. The webhook returns a JSON response that the website can display. The workflow handles invalid input, no matching FAQ, and unavailable services.
+
+## What you need
+
+- Access to an n8n Cloud or self-hosted workspace.
+- A Google account that can access the FAQ spreadsheet.
+- A DeepSeek API key and an account enabled for API calls.
+- Access to your website’s code when you’re ready to add the chat form.
+
+## Set up and test the workflow
+
+### 1. Prepare the Google Sheet
+
+1. Download [website-faq-sample.csv](website-faq-sample.csv) using GitHub’s **Download raw file** control.
+2. Create a blank Google spreadsheet. Go to **File → Import → Upload** and select the CSV.
+3. Rename the imported tab **FAQ**. Keep the first row as the header with these column names.
+
+   | Column | What to enter |
+   | --- | --- |
+   | `question_en` | A representative English customer question |
+   | `answer_en` | The approved English reply |
+   | `question_fa` | A representative Persian customer question |
+   | `answer_fa` | The approved Persian reply |
+
+4. Keep the sample rows for the first test. Before launch, replace them with your business’s actual FAQs and approved answers. A row needs an answer in the requested language to be eligible for matching.
+
+### 2. Import into n8n
+
+1. Download [website-faq-deepseek.n8n.json](website-faq-deepseek.n8n.json) using **Download raw file**.
+2. Open your n8n workspace and create a new workflow.
+3. In the editor, choose **⋯ → Import from File**, then select the JSON. Save the workflow as a draft. [n8n import guide](https://docs.n8n.io/workflows/export-import/)
+
+### 3. Connect Google Sheets and DeepSeek
+
+1. Open **Read FAQ From Google Sheets**. Create or select a **Google Sheets OAuth2** credential and connect the Google account that has access to your sheet. If your instance requires a custom OAuth app, follow the setup guide. [n8n Google OAuth guide](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/)
+2. Keep the operation set to **Get Row(s)**. In **Document**, select the spreadsheet or choose **By ID** and replace `REPLACE_WITH_YOUR_SPREADSHEET_ID` with the value between `/d/` and `/edit` in your Google Sheets URL. Keep **Sheet** set to **By Name → FAQ**.
+3. In **DeepSeek Chat Model**, create or select a **DeepSeek** credential, paste your API key into the credential, and select **deepseek-flash** as the model. Save the credential and the workflow. Store the key in n8n Credentials. [DeepSeek API keys](https://platform.deepseek.com/api_keys) · [n8n DeepSeek credential guide](https://docs.n8n.io/integrations/builtin/credentials/deepseek/)
+
+### 4. Send a test question
+
+1. Open **Website Webhook** and copy the **Test URL**.
+2. Click **Listen for test event**.
+3. Replace the placeholder in the PowerShell example below and run it. Click **Listen for test event** again before sending another request.
+
+```powershell
+$webhook = 'PASTE_YOUR_N8N_TEST_URL_HERE'
+$body = @{ question = 'How long does shipping take?'; language = 'en' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri $webhook -ContentType 'application/json' -Body $body
+```
+
+Run these checks with the sample sheet.
+
+| Test question | Expected result |
+| --- | --- |
+| `How long does shipping take?` | HTTP 200, `matched: true`, and a reply of 3 to 5 business days |
+| `چند روز طول می‌کشه سفارشم برسه؟` | HTTP 200, `language: "fa"`, and a reply of ۳ تا ۵ روز کاری. Set `language` to `fa` or omit it. |
+| `What is the capital of France?` | HTTP 200 and `matched: false` |
+| An empty question | HTTP 400 and `error: "invalid_question"` |
+
+### 5. Connect your website and publish
+
+1. For a browser-based test, open **Website Webhook → Options → Allowed Origins (CORS)** and replace `https://example.com` with your site’s origin, for example `https://shop.example.com`. An origin includes the protocol and host.
+2. When the demo works with your approved FAQ, **publish** the workflow and copy the **Production URL** from **Website Webhook**. [n8n webhook guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
+3. Send an HTTP `POST` with a JSON body containing a `question` of up to 800 characters and an optional `language` of `en` or `fa`. When the language is omitted, the workflow uses Persian for questions containing Arabic-script characters and English otherwise.
+4. Display the returned `answer` as plain text. If your site already has a chat form, call this function from its submit handler and pass the response area as `outputElement`.
+
+```js
+async function showFaqAnswer(question, outputElement) {
+  try {
+    const response = await fetch('PASTE_YOUR_N8N_PRODUCTION_URL_HERE', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question })
+    })
+    const result = await response.json()
+    outputElement.textContent = result.answer || 'Please contact support.'
+  } catch {
+    outputElement.textContent = 'The chat is temporarily unavailable. Please try again.'
+  }
+}
+```
+
+For a public deployment, route the form through a rate-limited website backend and enable **Header Auth** on the n8n webhook. Keep the header credential server-side and have the browser call your backend URL. CORS controls browser access and the webhook uses a paid API.
+
+## Troubleshooting
+
+| What you see | What to check |
+| --- | --- |
+| Test URL returns 404 | Click **Listen for test event** again and send the request to the **Test URL** shown in n8n. |
+| Production URL returns 404 | Publish the workflow and confirm that the website is using the **Production URL**. |
+| HTTP 503 | Open the workflow’s **Executions** tab. Check the Google Sheets credential, spreadsheet and tab name, whether the sheet has valid FAQs for the selected language, and DeepSeek credential, model, and API balance. |
+| Browser blocks the request | If calling n8n from the browser, check that **Allowed Origins** matches the website’s exact origin. |
+| A valid question gets `matched: false` | Confirm the sheet has an answer in that language. Add or clarify the representative question in the FAQ row. |
+
+The workflow was imported into n8n 2.50.8 and tested with simulated Google Sheets and DeepSeek responses. Step 4 tests the live connections in your own workspace.
+
+Inspired by the [website-support chatbot demo by hadid.dev](https://www.instagram.com/reel/DeT2QdnMP5E/).
