@@ -50,7 +50,7 @@ Start with the questions your team answers most often. Review missed and incorre
 
 1. Download [website-faq-deepseek.n8n.json](website-faq-deepseek.n8n.json) using **Download raw file**.
 2. Open your workspace and create a new workflow. If you use n8n Cloud, [sign in to n8n Cloud](https://app.n8n.cloud/login) or [create an n8n Cloud account](https://app.n8n.cloud/register).
-3. In the editor, choose **⋯ → Import from File**, then select the JSON. Save the workflow as a draft. [n8n import guide](https://docs.n8n.io/workflows/export-import/)
+3. In the editor, choose **⋯ → Import from File**, then select the JSON. On n8n Cloud, the workflow saves automatically as a draft. [n8n import guide](https://docs.n8n.io/workflows/export-import/)
 
 ### 3. Connect Google Sheets and DeepSeek
 
@@ -71,11 +71,22 @@ Start with the questions your team answers most often. Review missed and incorre
 
 #### B. Connect DeepSeek
 
-1. Open the DeepSeek API platform and go to **API keys**. Select **Create new secret key**, name it `n8n Website FAQ`, and copy the key when it appears. [DeepSeek API keys](https://platform.deepseek.com/api_keys)
-2. Back on the n8n canvas, double-click **DeepSeek Chat Model**. It’s the small node below **Find Matching FAQ**.
-3. Under **Credential to connect with**, choose **Create new credential**, paste the key into **API Key**, and click **Save**. Keep the key in this credential field. [n8n DeepSeek credential guide](https://docs.n8n.io/integrations/builtin/credentials/deepseek/)
-4. In **Model**, select `deepseek-flash` or keep it selected if it’s already set. Return to the canvas and save the workflow.
-5. Continue to the webhook test in Step 4. If DeepSeek reports **402 Insufficient Balance** during execution, check your API account balance. [DeepSeek error codes](https://api-docs.deepseek.com/quick_start/error_codes/)
+On the n8n canvas, double-click **DeepSeek Chat Model**, the small node under **Find Matching FAQ**. Start with the **Credential** field at the top of **Parameters**.
+
+**Use n8n Gateway credits if they’re already selected**
+
+1. When **Credential** shows **Gateway credits** and a balance, open the **Model** dropdown underneath it. The imported `deepseek-flash` value may have a red outline.
+2. If your dropdown offers **DeepSeek Flash**, select it directly from the list. Once the red warning clears, close the node and continue to the webhook test. This uses your n8n balance and requires no separate DeepSeek key. [n8n Gateway credits guide](https://docs.n8n.io/build/understand-workflows/use-gateway-credits.md)
+3. If the dropdown has no DeepSeek Flash option and you want to run the configured model, use the API key steps below.
+
+**Use your own DeepSeek API key**
+
+1. In the **Credential** dropdown, select **Use my own credential**. Select an existing DeepSeek credential or choose **Create new credential**.
+2. If you need a key, open the DeepSeek API platform, choose **Create new secret key**, name it `n8n Website FAQ`, and copy it when it appears. [DeepSeek API keys](https://platform.deepseek.com/api_keys)
+3. In n8n, paste the key into the credential’s **API Key** field and click **Save**. Open **Model** and select `deepseek-flash`. [n8n DeepSeek credential guide](https://docs.n8n.io/integrations/builtin/credentials/deepseek/)
+4. If DeepSeek reports **402 Insufficient Balance** during the test, check your DeepSeek API balance. [DeepSeek error codes](https://api-docs.deepseek.com/quick_start/error_codes/)
+
+Keep **Response Format** set to **JSON**. The **Find Matching FAQ** prompt already requests JSON, as the yellow notice requires. On n8n Cloud, close the node and wait a few seconds for the workflow draft to autosave. Continue to Step 4 before publishing. [n8n saving and publishing guide](https://docs.n8n.io/workflows/publish/)
 
 ### 4. Send a test question
 
