@@ -141,7 +141,26 @@ Use **Test URL** for one-off tests. The **Production URL** is the address your l
 
 #### B. Set up the website connection
 
-**For a browser demo that calls n8n directly:** In the same **Website Webhook** panel, scroll down to **Options → Allowed Origins (CORS)**. Replace the placeholder with the origin of the page that will call the webhook. For a page at `https://shop.example.com/help`, enter `https://shop.example.com`. Test with the **Test URL** and start the listener as in Step 4.
+**Test the browser connection before adding a chat box**
+
+The PowerShell shipping test in Step 4 verifies that n8n can answer. This browser test verifies that a page on your website can read that answer. Adding a URL to **Allowed Origins** does not send a test request.
+
+1. In **Website Webhook → Options → Allowed Origins (CORS)**, enter your website’s origin. For a page at `https://shop.example.com/help`, enter `https://shop.example.com`.
+2. In **Website Webhook**, select and copy **Test URL**. This n8n URL contains `/webhook-test/` and goes in the code below.
+3. Open the website itself in a separate Chrome tab. Press **Ctrl + Shift + J** on Windows or **Command + Option + J** on Mac to open the browser **Console**. [Chrome Console guide](https://developer.chrome.com/docs/devtools/console/javascript/)
+4. Return to n8n and click **Listen for test event**. Switch to your website tab, replace the placeholder in the code with the copied **Test URL**, then run it in the Console.
+
+   ```js
+   fetch('PASTE_YOUR_N8N_TEST_URL_HERE', {
+     method: 'POST',
+     headers: { 'Content-Type': 'application/json' },
+     body: JSON.stringify({ question: 'How long does shipping take?' })
+   }).then(async response => console.log(response.status, await response.json()))
+   ```
+
+5. **The browser test passes** when the Console shows `200`, `matched: true`, and the sample answer **Orders typically arrive in 3 to 5 business days.** The Console displays the result for this test. The live chat form will display it on the page after integration.
+
+If you get a `404`, start **Listen for test event** again and rerun the code. If Chrome reports a CORS error, first confirm that the listener is active and that **Allowed Origins** matches the exact website origin shown in your address bar. Restart the listener for each attempt.
 
 **For a public website:** Have the browser call a rate-limited endpoint on your website’s backend, such as `/api/faq`. In **Website Webhook → Parameters → Authentication**, select **Header Auth** and create or select a credential. Configure your backend to send the matching header with each request to n8n. Store the header value in the backend’s secrets or environment settings. [n8n webhook credential guide](https://docs.n8n.io/integrations/builtin/credentials/webhook/)
 
