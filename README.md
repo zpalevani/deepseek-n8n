@@ -133,9 +133,11 @@ The PowerShell test in Step 4 verifies the workflow. Start this step when you ha
 
 #### A. Find the Website Webhook node
 
-1. Open the workflow’s **Editor**. Look at the **bottom left of the canvas**, below the **Setup and test** note.
-2. Double-click **Website Webhook**, the pink node with a lightning bolt beside it, directly to the left of **Prepare Question**. This is the first node in the workflow.
-3. In **Parameters**, look for **Webhook URLs** at the top. The **Test URL** is for one-off tests. The **Production URL** is the address your live integration will use after you publish. [n8n webhook guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
+1. If a node’s **Parameters** panel is open, press **Esc** or use **Back to canvas** to return to the workflow canvas.
+2. Find the pink **Website Webhook** node at the **bottom left**, just below the **Setup and test** note and immediately before **Prepare Question**. Look for the small lightning bolt beside it. Double-click the node on the canvas itself.
+3. Confirm you see **Webhook URLs** at the top of **Parameters**, with **Test URL** and **Production URL** tabs. If you see **Respond With** and **Response Body**, you opened **Respond to Website**, the pink node at the far right. Leave its settings as they are and go back to the canvas.
+
+Use **Test URL** for one-off tests. The **Production URL** is the address your live integration will use after you publish. [n8n webhook guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
 
 #### B. Set up the website connection
 
