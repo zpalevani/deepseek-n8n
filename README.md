@@ -49,7 +49,7 @@ Start with the questions your team answers most often. Review missed and incorre
 ### 2. Import into n8n
 
 1. Download [website-faq-deepseek.n8n.json](website-faq-deepseek.n8n.json) using **Download raw file**.
-2. Open your n8n workspace and create a new workflow.
+2. Open your workspace and create a new workflow. If you use n8n Cloud, [sign in to n8n Cloud](https://app.n8n.cloud/login) or [create an n8n Cloud account](https://app.n8n.cloud/register).
 3. In the editor, choose **⋯ → Import from File**, then select the JSON. Save the workflow as a draft. [n8n import guide](https://docs.n8n.io/workflows/export-import/)
 
 ### 3. Connect Google Sheets and DeepSeek
