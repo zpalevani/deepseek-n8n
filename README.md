@@ -129,17 +129,28 @@ Once the shipping test passes, you can try these additional checks with the samp
 
 ### 5. Connect your website and publish
 
-This step is for going live. A successful PowerShell test completes the setup check above. It does not publish the workflow or connect it to your website.
+The PowerShell test in Step 4 verifies the workflow. Start this step when you have a page with a form or chat box to connect.
 
-1. For a browser-based test, open **Website Webhook → Options → Allowed Origins (CORS)** and replace `https://example.com` with your site’s origin, for example `https://shop.example.com`. An origin includes the protocol and host.
-2. When the demo works with your approved FAQ, **publish** the workflow and copy the **Production URL** from **Website Webhook**. [n8n webhook guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
-3. Send an HTTP `POST` with a JSON body containing a `question` of up to 800 characters and an optional `language` of `en` or `fa`. When the language is omitted, the workflow uses Persian for questions containing Arabic-script characters and English otherwise.
-4. Display the returned `answer` as plain text. If your site already has a chat form, call this function from its submit handler and pass the response area as `outputElement`.
+#### A. Find the Website Webhook node
+
+1. Open the workflow’s **Editor**. Look at the **bottom left of the canvas**, below the **Setup and test** note.
+2. Double-click **Website Webhook**, the pink node with a lightning bolt beside it, directly to the left of **Prepare Question**. This is the first node in the workflow.
+3. In **Parameters**, look for **Webhook URLs** at the top. The **Test URL** is for one-off tests. The **Production URL** is the address your live integration will use after you publish. [n8n webhook guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
+
+#### B. Set up the website connection
+
+**For a browser demo that calls n8n directly:** In the same **Website Webhook** panel, scroll down to **Options → Allowed Origins (CORS)**. Replace the placeholder with the origin of the page that will call the webhook. For a page at `https://shop.example.com/help`, enter `https://shop.example.com`. Test with the **Test URL** and start the listener as in Step 4.
+
+**For a public website:** Have the browser call a rate-limited endpoint on your website’s backend, such as `/api/faq`. In **Website Webhook → Parameters → Authentication**, select **Header Auth** and create or select a credential. Configure your backend to send the matching header with each request to n8n. Store the header value in the backend’s secrets or environment settings. [n8n webhook credential guide](https://docs.n8n.io/integrations/builtin/credentials/webhook/)
+
+The website should send an HTTP `POST` with a JSON `question` of up to 800 characters and an optional `language` of `en` or `fa`. When the language is omitted, the workflow uses Persian for questions containing Arabic-script characters and English otherwise. Display the returned `answer` as plain text.
+
+For example, call this function from a form’s submit handler after you have created a backend endpoint at `/api/faq`. Pass the visitor’s question and the HTML element where the reply should appear.
 
 ```js
 async function showFaqAnswer(question, outputElement) {
   try {
-    const response = await fetch('PASTE_YOUR_N8N_PRODUCTION_URL_HERE', {
+    const response = await fetch('/api/faq', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ question })
@@ -152,7 +163,12 @@ async function showFaqAnswer(question, outputElement) {
 }
 ```
 
-For a public deployment, route the form through a rate-limited website backend and enable **Header Auth** on the n8n webhook. Keep the header credential server-side and have the browser call your backend URL. CORS controls browser access and the webhook uses a paid API.
+#### C. Publish and test from your website
+
+1. Replace the CSV’s demo answers in Google Sheets with your approved FAQ answers.
+2. In n8n, close the node panel to return to the canvas. Click **Publish** in the workflow header.
+3. Reopen the pink **Website Webhook** node, choose **Production URL**, and copy it into your backend configuration.
+4. Submit a question from your website and check that the expected answer appears on the page. Open **Executions** at the top of the n8n editor to inspect the production run if needed.
 
 ## Troubleshooting
 
