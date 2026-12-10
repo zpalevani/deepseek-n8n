@@ -26,7 +26,7 @@ Start with the questions your team answers most often. Review missed and incorre
 
 - Access to an n8n Cloud or self-hosted workspace.
 - A Google account that can access the FAQ spreadsheet.
-- A DeepSeek API key and an account enabled for API calls.
+- n8n **Gateway credits** with an available DeepSeek model, or a DeepSeek API key with API access.
 - Access to your website’s code when you’re ready to add the chat form.
 
 ## Set up and test the workflow
@@ -34,8 +34,9 @@ Start with the questions your team answers most often. Review missed and incorre
 ### 1. Prepare the Google Sheet
 
 1. Download [website-faq-sample.csv](website-faq-sample.csv) using GitHub’s **Download raw file** control.
-2. Create a blank Google spreadsheet. Go to **File → Import → Upload** and select the CSV.
-3. Rename the imported tab **FAQ**. Keep the first row as the header with these column names.
+2. In Google Sheets, create a blank spreadsheet. Click the title at the top left and name it **Website Support FAQ**. You can use any spreadsheet title.
+3. Go to **File → Import → Upload**, choose the CSV, and select **Insert new sheet(s)** as the import location. Select **Comma** as the separator and click **Import data**. [Google Sheets import guide](https://support.google.com/docs/answer/12236443)
+4. Double-click the imported tab at the bottom and rename it **`FAQ`**. This tab name must match the n8n **Sheet** field exactly. Check that row 1 contains these four headers and that the sample questions start in row 2.
 
    | Column | What to enter |
    | --- | --- |
@@ -44,7 +45,7 @@ Start with the questions your team answers most often. Review missed and incorre
    | `question_fa` | A representative Persian customer question |
    | `answer_fa` | The approved Persian reply |
 
-4. Keep the sample rows for the first test. Before launch, replace them with your business’s actual FAQs and approved answers. A row needs an answer in the requested language to be eligible for matching.
+5. Keep the sample rows for the first test. Before launch, replace them with your approved FAQs. Each row needs an answer in the requested language to be eligible for matching.
 
 ### 2. Import into n8n
 
@@ -56,60 +57,79 @@ Start with the questions your team answers most often. Review missed and incorre
 
 #### A. Connect Google Sheets
 
-1. On the n8n workflow canvas, double-click **Read FAQ From Google Sheets**.
-2. Under **Credential to connect with**, select an existing Google Sheets credential or choose **Create new credential**. On n8n Cloud, click **Sign in with Google** and choose the Google account that can open your FAQ spreadsheet. Complete the Google prompt and save the credential if prompted. Self-hosted instances use custom OAuth2. [n8n Google OAuth guide](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/)
-3. Set the node fields as shown below.
+1. On the n8n canvas, double-click **Read FAQ From Google Sheets**. Open **Parameters**.
+2. At the top, open the **Credential** dropdown. If it shows your **Google Sheets account**, select it. To connect a new account in n8n Cloud, choose **Create new credential → Sign in with Google**. Sign in with the Google account that can open the FAQ spreadsheet and save the credential if prompted. Self-hosted n8n uses custom Google OAuth2. [n8n Google OAuth guide](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/)
+3. Set the fields below.
 
    | Field | What to select |
    | --- | --- |
    | **Resource** | **Sheet Within Document** |
    | **Operation** | **Get Row(s)** |
-   | **Document** | Change **By ID** to **By URL**, then paste the full Google Sheets URL from your browser. You can also use **From list** and select your spreadsheet. |
-   | **Sheet** | Keep **By Name** and enter `FAQ`. This is the tab name at the bottom of the spreadsheet. |
+   | **Document** | Change the selector to **By URL**. Open your **Website Support FAQ** spreadsheet in Google Sheets and paste its full browser URL into the field. |
+   | **Sheet** | Choose **By Name** and enter exactly `FAQ`. This is the tab name at the bottom of the spreadsheet. |
+   | **Filters** | Leave empty so the workflow reads all FAQ rows. |
 
-4. Return to the canvas. The Google Sheets node should show the credential you connected and the spreadsheet you entered when you reopen it.
+4. Click outside the last field, close the node panel, and wait a few seconds for n8n Cloud to autosave the draft. Reopen the node to check that **Document** shows the spreadsheet URL and **Sheet** still says `FAQ`. [n8n saving and publishing guide](https://docs.n8n.io/workflows/publish/)
+5. Continue to DeepSeek. **No input data** and **No output data** are expected before the first webhook test.
 
 #### B. Connect DeepSeek
 
-On the n8n canvas, double-click **DeepSeek Chat Model**, the small node under **Find Matching FAQ**. Start with the **Credential** field at the top of **Parameters**.
+On the canvas, double-click **DeepSeek Chat Model**, the small node below **Find Matching FAQ**. Start with the **Credential** field at the top of **Parameters**.
 
-**Use n8n Gateway credits if they’re already selected**
+**If Credential shows a Gateway credits balance**
 
-1. When **Credential** shows **Gateway credits** and a balance, open the **Model** dropdown underneath it. The imported `deepseek-flash` value may have a red outline.
-2. If your dropdown offers **DeepSeek Flash**, select it directly from the list. Once the red warning clears, close the node and continue to the webhook test. This uses your n8n balance and requires no separate DeepSeek key. [n8n Gateway credits guide](https://docs.n8n.io/build/understand-workflows/use-gateway-credits.md)
-3. If the dropdown has no DeepSeek Flash option and you want to run the configured model, use the API key steps below.
+1. Open the **Model** dropdown below **Credential**. The imported model ID `deepseek-flash` can show a red outline with this credential.
+2. Choose a DeepSeek Flash model directly from the dropdown. The live test in this guide used **`deepseek-v4-flash-0731`**. Check that the red outline clears. Model availability can vary by workspace. [n8n Gateway credits guide](https://docs.n8n.io/build/understand-workflows/use-gateway-credits.md)
+3. If the dropdown offers no suitable model, follow the API key setup below.
 
-**Use your own DeepSeek API key**
+**If you’re using your own DeepSeek API key**
 
-1. In the **Credential** dropdown, select **Use my own credential**. Select an existing DeepSeek credential or choose **Create new credential**.
+1. In the **Credential** dropdown, choose **Use my own credential**. Select an existing DeepSeek credential or choose **Create new credential**.
 2. If you need a key, open the DeepSeek API platform, choose **Create new secret key**, name it `n8n Website FAQ`, and copy it when it appears. [DeepSeek API keys](https://platform.deepseek.com/api_keys)
 3. In n8n, paste the key into the credential’s **API Key** field and click **Save**. Open **Model** and select `deepseek-flash`. [n8n DeepSeek credential guide](https://docs.n8n.io/integrations/builtin/credentials/deepseek/)
-4. If DeepSeek reports **402 Insufficient Balance** during the test, check your DeepSeek API balance. [DeepSeek error codes](https://api-docs.deepseek.com/quick_start/error_codes/)
+4. If you see **402 Insufficient Balance** during the test, check the balance on your DeepSeek API account. [DeepSeek error codes](https://api-docs.deepseek.com/quick_start/error_codes/)
 
-Keep **Response Format** set to **JSON**. The **Find Matching FAQ** prompt already requests JSON, as the yellow notice requires. On n8n Cloud, close the node and wait a few seconds for the workflow draft to autosave. Continue to Step 4 before publishing. [n8n saving and publishing guide](https://docs.n8n.io/workflows/publish/)
+Keep **Response Format** set to **JSON**. The imported **Find Matching FAQ** prompt already asks for JSON, so the yellow notice needs no action. Close the node and allow the draft to autosave.
 
 ### 4. Send a test question
 
-1. Open **Website Webhook** and copy the **Test URL**.
-2. Click **Listen for test event**.
-3. Replace the placeholder in the PowerShell example below and run it. Click **Listen for test event** again before sending another request.
+You can run this test on the draft before publishing or connecting a website.
 
-```powershell
-$webhook = 'PASTE_YOUR_N8N_TEST_URL_HERE'
-$body = @{ question = 'How long does shipping take?'; language = 'en' } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri $webhook -ContentType 'application/json' -Body $body
-```
+1. Open **Website Webhook** and select **Test URL**. Copy the entire URL shown in n8n. It contains `/webhook-test/`.
+2. Open PowerShell and set the URL variable. Replace the placeholder with the link you just copied.
 
-Run these checks with the sample sheet.
+   ```powershell
+   $url = 'PASTE_YOUR_N8N_TEST_URL_HERE'
+   ```
+
+3. Return to the n8n canvas and click **Execute** or **Execute workflow**. Wait for n8n to show that it’s waiting for the trigger. You can also click **Listen for test event** inside **Website Webhook**. [n8n webhook testing guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/workflow-development/)
+4. Switch back to the same PowerShell window and run this command promptly.
+
+   ```powershell
+   Invoke-RestMethod -Method Post -Uri $url -ContentType 'application/json' -Body '{"question":"How long does shipping take?"}'
+   ```
+
+5. Check for **Workflow executed successfully** in n8n and the following result in PowerShell.
+
+   | PowerShell field | Expected value |
+   | --- | --- |
+   | `answer` | Orders typically arrive in 3 to 5 business days. |
+   | `matched` | `True` |
+   | `language` | `en` |
+
+The test listener handles **one request per run**. Before each retry or new test, click **Execute** again and wait for the trigger. A `404` saying the webhook is **not registered** means you should restart the listener and send the same request again.
+
+Once the shipping test passes, you can try these additional checks with the sample sheet. Change the JSON `question` in the same command. For Persian text, use `-ContentType 'application/json; charset=utf-8'` so PowerShell sends the question in UTF-8.
 
 | Test question | Expected result |
 | --- | --- |
-| `How long does shipping take?` | HTTP 200, `matched: true`, and a reply of 3 to 5 business days |
-| `چند روز طول می‌کشه سفارشم برسه؟` | HTTP 200, `language: "fa"`, and a reply of ۳ تا ۵ روز کاری. Set `language` to `fa` or omit it. |
+| `چند روز طول می‌کشه سفارشم برسه؟` | HTTP 200, `matched: true`, `language: "fa"`, and a reply of ۳ تا ۵ روز کاری |
 | `What is the capital of France?` | HTTP 200 and `matched: false` |
 | An empty question | HTTP 400 and `error: "invalid_question"` |
 
 ### 5. Connect your website and publish
+
+This step is for going live. A successful PowerShell test completes the setup check above. It does not publish the workflow or connect it to your website.
 
 1. For a browser-based test, open **Website Webhook → Options → Allowed Origins (CORS)** and replace `https://example.com` with your site’s origin, for example `https://shop.example.com`. An origin includes the protocol and host.
 2. When the demo works with your approved FAQ, **publish** the workflow and copy the **Production URL** from **Website Webhook**. [n8n webhook guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
@@ -138,12 +158,12 @@ For a public deployment, route the form through a rate-limited website backend a
 
 | What you see | What to check |
 | --- | --- |
-| Test URL returns 404 | Click **Listen for test event** again and send the request to the **Test URL** shown in n8n. |
+| Test URL returns 404 or says the webhook is not registered | Click **Execute** on the canvas, wait for the trigger, and immediately rerun the PowerShell request with the **Test URL**. Start the listener each time. |
+| Google Sheets can’t find the tab | Check the full **Document** URL, verify that the connected Google account can open it, and set **Sheet → By Name** to exactly `FAQ`. |
+| DeepSeek model field is red | Open **Model** and select a Flash model listed for your selected credential. For the Gateway test, `deepseek-v4-flash-0731` worked. |
 | Production URL returns 404 | Publish the workflow and confirm that the website is using the **Production URL**. |
 | HTTP 503 | Open the workflow’s **Executions** tab. Check the Google Sheets credential, spreadsheet and tab name, whether the sheet has valid FAQs for the selected language, and DeepSeek credential, model, and API balance. |
 | Browser blocks the request | If calling n8n from the browser, check that **Allowed Origins** matches the website’s exact origin. |
 | A valid question gets `matched: false` | Confirm the sheet has an answer in that language. Add or clarify the representative question in the FAQ row. |
 
-The workflow was imported into n8n 2.50.8 and tested with simulated Google Sheets and DeepSeek responses. Step 4 tests the live connections in your own workspace.
-
-
+The workflow was imported into n8n 2.50.8 and tested with simulated service responses. A separate live n8n Cloud run verified the English shipping example end to end with Google Sheets, Gateway credits, and PowerShell 5.1.
