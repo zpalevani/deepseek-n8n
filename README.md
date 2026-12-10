@@ -54,9 +54,28 @@ Start with the questions your team answers most often. Review missed and incorre
 
 ### 3. Connect Google Sheets and DeepSeek
 
-1. Open **Read FAQ From Google Sheets**. Create or select a **Google Sheets OAuth2** credential and connect the Google account that has access to your sheet. If your instance requires a custom OAuth app, follow the setup guide. [n8n Google OAuth guide](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/)
-2. Keep the operation set to **Get Row(s)**. In **Document**, select the spreadsheet or choose **By ID** and replace `REPLACE_WITH_YOUR_SPREADSHEET_ID` with the value between `/d/` and `/edit` in your Google Sheets URL. Keep **Sheet** set to **By Name → FAQ**.
-3. In **DeepSeek Chat Model**, create or select a **DeepSeek** credential, paste your API key into the credential, and select **deepseek-flash** as the model. Save the credential and the workflow. Store the key in n8n Credentials. [DeepSeek API keys](https://platform.deepseek.com/api_keys) · [n8n DeepSeek credential guide](https://docs.n8n.io/integrations/builtin/credentials/deepseek/)
+#### A. Connect Google Sheets
+
+1. On the n8n workflow canvas, double-click **Read FAQ From Google Sheets**.
+2. Under **Credential to connect with**, select an existing Google Sheets credential or choose **Create new credential**. On n8n Cloud, click **Sign in with Google** and choose the Google account that can open your FAQ spreadsheet. Complete the Google prompt and save the credential if prompted. Self-hosted instances use custom OAuth2. [n8n Google OAuth guide](https://docs.n8n.io/integrations/builtin/credentials/google/oauth-single-service/)
+3. Set the node fields as shown below.
+
+   | Field | What to select |
+   | --- | --- |
+   | **Resource** | **Sheet Within Document** |
+   | **Operation** | **Get Row(s)** |
+   | **Document** | Change **By ID** to **By URL**, then paste the full Google Sheets URL from your browser. You can also use **From list** and select your spreadsheet. |
+   | **Sheet** | Keep **By Name** and enter `FAQ`. This is the tab name at the bottom of the spreadsheet. |
+
+4. Return to the canvas. The Google Sheets node should show the credential you connected and the spreadsheet you entered when you reopen it.
+
+#### B. Connect DeepSeek
+
+1. Open the DeepSeek API platform and go to **API keys**. Select **Create new secret key**, name it `n8n Website FAQ`, and copy the key when it appears. [DeepSeek API keys](https://platform.deepseek.com/api_keys)
+2. Back on the n8n canvas, double-click **DeepSeek Chat Model**. It’s the small node below **Find Matching FAQ**.
+3. Under **Credential to connect with**, choose **Create new credential**, paste the key into **API Key**, and click **Save**. Keep the key in this credential field. [n8n DeepSeek credential guide](https://docs.n8n.io/integrations/builtin/credentials/deepseek/)
+4. In **Model**, select `deepseek-flash` or keep it selected if it’s already set. Return to the canvas and save the workflow.
+5. Continue to the webhook test in Step 4. If DeepSeek reports **402 Insufficient Balance** during execution, check your API account balance. [DeepSeek error codes](https://api-docs.deepseek.com/quick_start/error_codes/)
 
 ### 4. Send a test question
 
