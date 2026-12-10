@@ -245,7 +245,7 @@
         -170
       ],
       "parameters": {
-        "content": "## Setup and test\n\n1. Import the companion CSV into a Google spreadsheet and rename the tab **FAQ**. The data is for demonstration. The shipping estimate comes from the reel.\n2. In **Read FAQ From Google Sheets**, add your Google Sheets credential and choose the spreadsheet. The Sheet field is set to **By Name → FAQ**.\n3. In **DeepSeek Chat Model**, add your DeepSeek API key in n8n Credentials and select **deepseek-flash**.\n4. Open **Website Webhook** and click **Listen for test event**. POST this JSON to your **Test URL**.\n\n```json\n{\"question\":\"چند روز طول می‌کشه سفارشم برسه؟\",\"language\":\"fa\"}\n```\n\nThe demo answer should mention **۳ تا ۵ روز کاری**. An unrelated question should return **matched: false**.",
+        "content": "## Setup and test\n\n1. Import the companion CSV into a Google spreadsheet and rename the tab **FAQ**. The data is for demonstration. The shipping estimate comes from the reel.\n2. In **Read FAQ From Google Sheets**, add your Google Sheets credential and choose the spreadsheet. The Sheet field is set to **By Name → FAQ**.\n3. In **DeepSeek Chat Model**, add your DeepSeek API key in n8n Credentials and select **deepseek-flash**.\n4. In **Website Webhook**, copy the **Test URL**. Close the panel and click **Execute** at the bottom of the workflow canvas. Once it is waiting, POST this JSON to the Test URL.\n\n```json\n{\"question\":\"چند روز طول می‌کشه سفارشم برسه؟\",\"language\":\"fa\"}\n```\n\nThe demo answer should mention **۳ تا ۵ روز کاری**. An unrelated question should return **matched: false**.",
         "width": 940,
         "height": 360,
         "color": 7
