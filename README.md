@@ -102,7 +102,7 @@ You can run this test on the draft before publishing or connecting a website.
    $url = 'PASTE_YOUR_N8N_TEST_URL_HERE'
    ```
 
-3. Return to the n8n canvas and click **Execute** or **Execute workflow**. Wait for n8n to show that it’s waiting for the trigger. You can also click **Listen for test event** inside **Website Webhook**. [n8n webhook testing guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/workflow-development/)
+3. Return to the n8n canvas and click **Execute** or **Execute workflow**. Wait for n8n to show that it’s waiting for the trigger. Use the canvas button for a full workflow run. [n8n webhook testing guide](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/workflow-development/)
 4. Switch back to the same PowerShell window and run this command promptly.
 
    ```powershell
@@ -148,19 +148,19 @@ The PowerShell shipping test in Step 4 verifies that n8n can answer. This browse
 1. In **Website Webhook → Options → Allowed Origins (CORS)**, enter your website’s origin. For a page at `https://shop.example.com/help`, enter `https://shop.example.com`.
 2. In **Website Webhook**, select and copy **Test URL**. This n8n URL contains `/webhook-test/` and goes in the code below.
 3. Open the website itself in a separate Chrome tab. Press **Ctrl + Shift + J** on Windows or **Command + Option + J** on Mac to open the browser **Console**. [Chrome Console guide](https://developer.chrome.com/docs/devtools/console/javascript/)
-4. Return to n8n and click **Listen for test event**. Switch to your website tab, replace the placeholder in the code with the copied **Test URL**, then run it in the Console.
+4. Prepare the code below in the website Console and replace the placeholder with the copied **Test URL**. In n8n, close the **Website Webhook** panel and click **Execute** at the bottom of the workflow canvas. When n8n is waiting for the trigger, switch to the website Console and press **Enter** to send the request.
 
    ```js
    fetch('PASTE_YOUR_N8N_TEST_URL_HERE', {
      method: 'POST',
      headers: { 'Content-Type': 'application/json' },
      body: JSON.stringify({ question: 'How long does shipping take?' })
-   }).then(async response => console.log(response.status, await response.json()))
+   }).then(async response => console.log('HTTP', response.status, 'Body:', (await response.text()) || '(empty)'))
    ```
 
 5. **The browser test passes** when the Console shows `200`, `matched: true`, and the sample answer **Orders typically arrive in 3 to 5 business days.** The Console displays the result for this test. The live chat form will display it on the page after integration.
 
-If you get a `404`, start **Listen for test event** again and rerun the code. If Chrome reports a CORS error, first confirm that the listener is active and that **Allowed Origins** matches the exact website origin shown in your address bar. Restart the listener for each attempt.
+Click **Execute** on the canvas before each request. If you get `404`, start a new canvas run and resend the same request. If you see `HTTP 200 Body: (empty)`, check that the latest run reaches **Respond to Website**. The node’s **Listen for test event** button can run the trigger by itself. If Chrome reports a CORS error, confirm the workflow is waiting for the request and that **Allowed Origins** matches the website’s exact origin.
 
 **For a public website:** Have the browser call a rate-limited endpoint on your website’s backend, such as `/api/faq`. In **Website Webhook → Parameters → Authentication**, select **Header Auth** and create or select a credential. Configure your backend to send the matching header with each request to n8n. Store the header value in the backend’s secrets or environment settings. [n8n webhook credential guide](https://docs.n8n.io/integrations/builtin/credentials/webhook/)
 
